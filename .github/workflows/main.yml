@@ -17,6 +17,15 @@ jobs:
           check-latest: true
           go-version-file: 'go.mod'
 
+      - name: Setup MSYS2 & MinGW (x64 & x86)
+        uses: msys2/setup-msys2@v2
+        with:
+          msystem: mingw64
+          update: false
+          install: >-
+            mingw-w64-x86_64-gcc
+            mingw-w64-i686-gcc
+
       - name: Generate bridge.go from main.go
         run: |
           $engineImport = (Select-String -Path "main.go" -Pattern '/v2/engine"').Line.Trim()
@@ -55,9 +64,9 @@ jobs:
           CGO_ENABLED: 1
           GOOS: windows
           GOARCH: amd64
-          CC: C:\msys64\mingw64\bin\gcc.exe
+          CC: D:\a\_temp\msys64\mingw64\bin\gcc.exe
         run: |
-          $env:PATH = "C:\msys64\mingw64\bin;" + $env:PATH
+          $env:PATH = "D:\a\_temp\msys64\mingw64\bin;" + $env:PATH
           New-Item -ItemType Directory -Force -Path "dist\x64"
           go build -buildmode=c-shared -ldflags="-s -w" -o dist\x64\tun2socks.dll bridge.go
 
@@ -66,9 +75,9 @@ jobs:
           CGO_ENABLED: 1
           GOOS: windows
           GOARCH: 386
-          CC: C:\msys64\mingw32\bin\gcc.exe
+          CC: D:\a\_temp\msys64\mingw32\bin\gcc.exe
         run: |
-          $env:PATH = "C:\msys64\mingw32\bin;" + $env:PATH
+          $env:PATH = "D:\a\_temp\msys64\mingw32\bin;" + $env:PATH
           New-Item -ItemType Directory -Force -Path "dist\x86"
           go build -buildmode=c-shared -ldflags="-s -w" -o dist\x86\tun2socks.dll bridge.go
 
